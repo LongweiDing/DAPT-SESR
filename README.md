@@ -26,19 +26,6 @@ The framework is based on:
 
 ---
 
-# Project Structure
-
-```text
-scripts/
-├── enh_train.py          # UIE training
-├── enh_eval.py           # UIE evaluation / inference
-├── enh_sr_train.py       # Joint Enh + SR training
-├── enh_sr_eval.py        # Joint Enh + SR evaluation / inference
-
-UIE/checkpoints/          # Enhancement checkpoints
-SR/checkpoints/           # Enhancement + SR checkpoints
-```
-
 ---
 
 # Quick Start
@@ -64,31 +51,6 @@ python scripts/enh_eval.py \
     --test-save-dir UIE/checkpoints \
     --model-name Entire_LSUI
 ```
-
----
-
-## 2. Underwater Enhancement + Super-Resolution
-
-### Training
-
-```bash
-python scripts/enh_sr_train.py \
-    --train-dir <train_data> \
-    --val-dir <val_data> \
-    --save-dir SR/checkpoints \
-    --model-name UFO1202x_no_spatial_attention_tm
-```
-
-### Inference
-
-```bash
-python scripts/enh_sr_eval.py \
-    --mode infer \
-    --test-dir <test_data> \
-    --test-save-dir SR/checkpoints \
-    --model-name UFO1202x_no_spatial_attention_tm
-```
-
 ---
 
 # Convenience Launchers
@@ -96,7 +58,7 @@ python scripts/enh_sr_eval.py \
 
 ```bash
 ./run_tasks.sh enh_eval --mode infer
-./run_tasks.sh enh_sr_eval --scale 4
+./run_tasks.sh enh_sr_eval --scale 2
 ```
 
 ---
@@ -131,15 +93,6 @@ TEST_DIR=/path/to/test
 | `--test-save-dir` | Directory for loading checkpoints during evaluation |
 | `--model-name` | Model architecture name |
 | `--mode` | `eval` for evaluation, `infer` for inference |
-
----
-
-# Available Models
-
-| Model Name | Description |
-|---|---|
-| `Entire_LSUI` | Underwater image enhancement model |
-| `UFO1202x_no_spatial_attention_tm` | Joint enhancement + SR model |
 
 ---
 
