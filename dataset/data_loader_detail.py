@@ -450,23 +450,8 @@ class DataLoaderInfSR(Dataset):
         return self.sizex
 
     def __getitem__(self, index):
-        index_ = index % self.sizex
-
-        # inp_path = self.inp_filenames[index_]
-        # inp_img = Image.open(inp_path).convert('RGB')
-        # inp_img = TF.to_tensor(inp_img)
-
-        inp_path = self.inp_filenames[index_]
-        tm_path = self.tm_filenames[index_]
-
-        inp_img = Image.open(inp_path).convert('RGB')
-        tm_img = Image.open(tm_path)
-
-        inp_img = TF.to_tensor(inp_img)
-        tm_img = TF.to_tensor(tm_img)
-
-        inp_img = torch.cat([inp_img,tm_img],dim=0)   # concat
-
-        inp_img = TF.resize(inp_img, (self.ps[0] // self.scale, self.ps[1] // self.scale))
-
-        return inp_img
+        path = self.inp_filenames[index % self.sizex]
+        with Image.open(path) as image:
+            inputs = TF.to_tensor(image.convert("RGB"))
+        size = [dimension // self.scale for dimension in self.ps]
+        return TF.resize(inputs, size)
