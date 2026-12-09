@@ -1,6 +1,6 @@
 import torch
 import os
-from collections import OrderedDict
+from torch.nn.modules.utils import consume_prefix_in_state_dict_if_present
 
 
 def freeze(model):
@@ -24,45 +24,36 @@ def save_checkpoint(model_dir, state, session):
     torch.save(state, model_out_path)
 
 
+def load_model_state(model, state_dict, strict=True):
+    if isinstance(model, torch.nn.DataParallel):
+        model = model.module
+    if state_dict and all(key.startswith("module.") for key in state_dict):
+        consume_prefix_in_state_dict_if_present(state_dict, "module.")
+    model.load_state_dict(state_dict, strict=strict)
+
+
 def load_checkpoint(model, weights):
-    checkpoint = torch.load(weights)
-    try:
-        model.load_state_dict(checkpoint["state_dict"], strict=False)
-    except:
-        state_dict = checkpoint["state_dict"]
-        new_state_dict = OrderedDict()
-        for k, v in state_dict.items():
-            name = k[10:]  # remove `module.`
-            new_state_dict[name] = v
-        model.load_state_dict(new_state_dict, strict=False)
-    print("MOdel loading successfully!")
+    checkpoint = torch.load(weights, map_location="cpu", weights_only=True)
+    load_model_state(model, checkpoint["state_dict"])
 
 
 def load_checkpoint_multigpu(model, weights):
-    checkpoint = torch.load(weights)
-    state_dict = checkpoint["state_dict"]
-    new_state_dict = OrderedDict()
-    for k, v in state_dict.items():
-        name = k[7:]  # remove `module.`
-        new_state_dict[name] = v
-    model.load_state_dict(new_state_dict)
+    load_checkpoint(model, weights)
 
 
 def load_start_epoch(weights):
-    checkpoint = torch.load(weights)
+    checkpoint = torch.load(weights, map_location="cpu", weights_only=True)
     epoch = checkpoint["epoch"]
     return epoch
 
 def load_best_metrics(weights):
-    checkpoint = torch.load(weights)
+    checkpoint = torch.load(weights, map_location="cpu", weights_only=True)
     return checkpoint["PSNR"], checkpoint["SSIM"]
 
 def load_optim(optimizer, weights):
-    checkpoint = torch.load(weights)
-    try:
-        optimizer.load_state_dict(checkpoint['optimizer'])
-    except:
-        pass
+    checkpoint = torch.load(weights, map_location="cpu", weights_only=True)
+    if "optimizer" in checkpoint:
+        optimizer.load_state_dict(checkpoint["optimizer"])
 
 def network_parameters(nets):
     num_params = sum(param.numel() for param in nets.parameters())

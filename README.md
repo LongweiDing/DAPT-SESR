@@ -30,7 +30,27 @@ The framework is based on:
 
 # Quick Start
 
+Use Python 3.10 or newer and install dependencies from the repository root.
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Use matching PyTorch and torchvision builds. All four scripts accept --device.
+The default auto selects CUDA, then Apple MPS, then CPU. Use --device mps to
+select the Apple GPU explicitly or --device cpu to run on CPU.
+For CUDA training, --gpu 0 1 selects the visible cards.
+
+Pass --no-resume when training from scratch. If W&B logging is enabled,
+authenticate with wandb login or pass --no-wandb to disable logging.
+
+
 ## 1. Underwater Image Enhancement
+
+Paired datasets use matching image filenames in `input/`, `target/`, and
+`input_TM/`. The enhancement model expects a single-channel transmission map.
+For unpaired inference or metrics, enhancement uses `input/` and `input_TM/`,
+while enhancement + super-resolution only requires `input/`.
 
 ### Training
 
@@ -57,8 +77,8 @@ python scripts/enh_eval.py \
 ## Linux
 
 ```bash
-./run_tasks.sh enh_eval --mode infer
-./run_tasks.sh enh_sr_eval --scale 2
+bash run_tasks.sh enh_eval --mode infer
+bash run_tasks.sh enh_sr_eval --scale 2
 ```
 
 ---
@@ -92,7 +112,7 @@ TEST_DIR=/path/to/test
 | `--save-dir` | Directory for saving checkpoints |
 | `--test-save-dir` | Directory for loading checkpoints during evaluation |
 | `--model-name` | Model architecture name |
-| `--mode` | `eval` for evaluation, `infer` for inference |
+| `--mode` | `eval` for paired evaluation, `infer` for inference, metric for unpaired UCIQE/UIQM |
 
 ---
 

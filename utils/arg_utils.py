@@ -49,7 +49,7 @@ ENH_DEFAULTS = {
         "SAVE_DIR": "UIE/checkpoints",
     },
     "TEST": {
-        "DEVICE": "cuda:0",
+        "DEVICE": "auto",
         "NUM_WORKS": 16,
         "SAVE_DIR": "UIE/checkpoints",
         "TEST_PS": [256, 256],
@@ -105,7 +105,7 @@ ENH_SR_DEFAULTS = {
         "SAVE_DIR": "SR/checkpoints",
     },
     "TEST": {
-        "DEVICE": "cuda:0",
+        "DEVICE": "auto",
         "NUM_WORKS": 16,
         "SAVE_DIR": "SR/checkpoints",
         "TEST_PS": [256, 256],
@@ -169,6 +169,7 @@ def _add_enh_sr_model_args(parser, defaults):
 def _add_train_args(parser, defaults):
     train_defaults = defaults["TRAINING"]
     optim_defaults = defaults["OPTIM"]
+    parser.add_argument("--device", default="auto", help="auto, cpu, mps, cuda, or cuda:N")
     parser.add_argument("--batch", type=int, default=optim_defaults["BATCH"])
     parser.add_argument("--epochs", type=int, default=optim_defaults["EPOCHS"])
     parser.add_argument("--lr-initial", type=float, default=optim_defaults["LR_INITIAL"])
@@ -235,6 +236,7 @@ def _namespace_to_common_opt(args, defaults, size_key):
     model_detail["FUSE_STYLE"] = args.fuse_style
 
     if hasattr(args, "batch"):
+        train_opt["DEVICE"] = args.device
         optim_opt["BATCH"] = args.batch
         optim_opt["EPOCHS"] = args.epochs
         optim_opt["LR_INITIAL"] = args.lr_initial
@@ -255,7 +257,7 @@ def _namespace_to_common_opt(args, defaults, size_key):
         train_opt["VAL_DIR"] = args.val_dir
         train_opt["SAVE_DIR"] = args.save_dir
 
-    if hasattr(args, "device"):
+    if hasattr(args, "test_dir"):
         test_opt["DEVICE"] = args.device
         test_opt["NUM_WORKS"] = args.test_num_works
         test_opt["SAVE_DIR"] = args.test_save_dir

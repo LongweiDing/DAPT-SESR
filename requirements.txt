@@ -1,0 +1,14 @@
+torch>=2.5
+torchvision>=0.20
+einops
+timm
+numpy
+Pillow
+opencv-python
+scipy
+scikit-image
+pytorch-msssim
+tensorboardX
+tqdm
+natsort
+wandb

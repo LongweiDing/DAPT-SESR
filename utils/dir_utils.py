@@ -16,10 +16,12 @@ def mkdirs(paths):
         mkdir(paths)
 
 def mkdir(path):
-    if not os.path.exists(path):
-        os.makedirs(path)
+    os.makedirs(path, exist_ok=True)
     return path
 
 
 def get_last_path(path, session):
-    return natsorted(glob(os.path.join(path, '*%s' % session)))[-1]
+    matches = natsorted(glob(os.path.join(path, f"*{session}")))
+    if not matches:
+        raise FileNotFoundError(f"No checkpoint ending in {session!r} found in {path}")
+    return matches[-1]
